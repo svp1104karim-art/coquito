@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematicas Interactivas - Aprende Jugando</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div id="particles-bg"></div>
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash" class="splash active">
+        <div class="splash-content">
+            <div class="splash-icon">🧮</div>
+            <h1>Matematicas <span class="highlight">Interactivas</span></h1>
+            <p>Aprende sumas, restas, multiplicaciones y divisiones jugando</p>
+            <button class="btn-primary btn-large" onclick="enterApp()">
+                <span>Comenzar a Aprender</span>
+                <span class="btn-icon">🚀</span>
+            </button>
+        </div>
+        <div class="splash-shapes">
+            <div class="shape shape-1">+</div>
+            <div class="shape shape-2">-</div>
+            <div class="shape shape-3">x</div>
+            <div class="shape shape-4">/</div>
+            <div class="shape shape-5">=</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app" class="app hidden">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="logo">🧮 Mate<span class="highlight">X</span></h1>
+            </div>
+            <div class="header-center">
+                <div class="streak-badge" id="streakBadge">
+                    <span class="streak-fire">🔥</span>
+                    <span id="streakCount">0</span>
+                    <span class="streak-text">racha</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="xp-display">
+                    <span class="xp-star">⭐</span>
+                    <span id="totalXP">0</span> XP
+                </div>
+                <div class="level-badge">Nivel <span id="currentLevel">1</span></div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="dashboard">
+            <div class="welcome-card">
+                <h2>Hola, <span class="highlight" id="playerName">Explorador</span>! 👋</h2>
+                <p>Elige una operacion para practicar</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card stat-correct">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="statCorrect">0</div>
+                    <div class="stat-label">Correctas</div>
+                </div>
+                <div class="stat-card stat-wrong">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-value" id="statWrong">0</div>
+                    <div class="stat-label">Incorrectas</div>
+                </div>
+                <div class="stat-card stat-accuracy">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-value" id="statAccuracy">0%</div>
+                    <div class="stat-label">Precision</div>
+                </div>
+                <div class="stat-card stat-streak">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value" id="statBestStreak">0</div>
+                    <div class="stat-label">Mejor Racha</div>
+                </div>
+            </div>
+
+            <h3 class="section-title">Elige tu Operacion</h3>
+            <div class="operations-grid">
+                <button class="operation-card op-sumar" onclick="selectOperation('suma')">
+                    <div class="op-bg-icon">+</div>
+                    <div class="op-emoji">➕</div>
+                    <h3>Sumar</h3>
+                    <p>Aprende a sumar numeros</p>
+                    <div class="op-progress">
+                        <div class="progress-bar"><div class="progress-fill" id="progSuma" style="width:0%"></div></div>
+                        <span class="progress-text" id="progSumaText">0%</span>
+                    </div>
+                </button>
+                <button class="operation-card op-restar" onclick="selectOperation('resta')">
+                    <div class="op-bg-icon">-</div>
+                    <div class="op-emoji">➖</div>
+                    <h3>Restar</h3>
+                    <p>Aprende a restar numeros</p>
+                    <div class="op-progress">
+                        <div class="progress-bar"><div class="progress-fill" id="progResta" style="width:0%"></div></div>
+                        <span class="progress-text" id="progRestaText">0%</span>
+                    </div>
+                </button>
+                <button class="operation-card op-multiplicar" onclick="selectOperation('multiplicacion')">
+                    <div class="op-bg-icon">x</div>
+                    <div class="op-emoji">✖️</div>
+                    <h3>Multiplicar</h3>
+                    <p>Aprende a multiplicar</p>
+                    <div class="op-progress">
+                        <div class="progress-bar"><div class="progress-fill" id="progMultiplicacion" style="width:0%"></div></div>
+                        <span class="progress-text" id="progMultiplicacionText">0%</span>
+                    </div>
+                </button>
+                <button class="operation-card op-dividir" onclick="selectOperation('division')">
+                    <div class="op-bg-icon">/</div>
+                    <div class="op-emoji">➗</div>
+                    <h3>Dividir</h3>
+                    <p>Aprende a dividir</p>
+                    <div class="op-progress">
+                        <div class="progress-bar"><div class="progress-fill" id="progDivision" style="width:0%"></div></div>
+                        <span class="progress-text" id="progDivisionText">0%</span>
+                    </div>
+                </button>
+            </div>
+
+            <!-- DIFFICULTY SELECTOR -->
+            <h3 class="section-title" id="difficultyTitle" style="display:none">Elige la Dificultad</h3>
+            <div id="difficultySelector" class="difficulty-grid" style="display:none">
+                <button class="diff-card diff-easy" onclick="selectDifficulty(1)">
+                    <div class="diff-stars">⭐</div>
+                    <h4>Facil</h4>
+                    <p>Numeros del 1 al 10</p>
+                </button>
+                <button class="diff-card diff-medium" onclick="selectDifficulty(2)">
+                    <div class="diff-stars">⭐⭐</div>
+                    <h4>Normal</h4>
+                    <p>Numeros del 10 al 50</p>
+                </button>
+                <button class="diff-card diff-hard" onclick="selectDifficulty(3)">
+                    <div class="diff-stars">⭐⭐⭐</div>
+                    <h4>Avanzado</h4>
+                    <p>Numeros del 50 al 200</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- GAME SCREEN -->
+        <div id="gameScreen" class="game-screen hidden">
+            <button class="btn-back" onclick="backToDashboard()">⬅ Volver</button>
+
+            <div class="game-header">
+                <div class="game-info">
+                    <span class="game-op-badge" id="gameOpBadge">+</span>
+                    <span id="gameOpName">Sumar</span>
+                    <span class="game-diff-badge" id="gameDiffBadge">Facil</span>
+                </div>
+                <div class="game-progress-info">
+                    <span id="gameQuestionNum">1</span> / <span id="gameTotalQuestions">10</span>
+                </div>
+            </div>
+
+            <div class="progress-bar-game">
+                <div class="progress-fill-game" id="gameProgressBar"></div>
+            </div>
+
+            <div class="problem-card" id="problemCard">
+                <div class="problem-visual" id="problemVisual"></div>
+                <div class="problem-text">
+                    <span class="num-a" id="numA">5</span>
+                    <span class="op-symbol" id="opSymbol">+</span>
+                    <span class="num-b" id="numB">3</span>
+                    <span class="equals">=</span>
+                    <span class="question-mark">?</span>
+                </div>
+            </div>
+
+            <div class="answer-section">
+                <div class="input-group">
+                    <input type="number" id="answerInput" class="answer-input" placeholder="?" autocomplete="off"
+                           onkeydown="if(event.key==='Enter')submitAnswer()">
+                    <button class="btn-check" onclick="submitAnswer()">✔</button>
+                </div>
+
+                <div class="hint-section" id="hintSection" style="display:none">
+                    <div class="hint-box" id="hintBox"></div>
+                </div>
+
+                <button class="btn-hint" id="btnHint" onclick="showHint()">💡 Pista</button>
+            </div>
+
+            <!-- FEEDBACK -->
+            <div class="feedback-overlay hidden" id="feedbackOverlay">
+                <div class="feedback-card" id="feedbackCard">
+                    <div class="feedback-icon" id="feedbackIcon">🎉</div>
+                    <h2 id="feedbackTitle">Excelente!</h2>
+                    <p id="feedbackMessage">Respuesta correcta!</p>
+                    <div class="feedback-xp" id="feedbackXP">+10 XP</div>
+                    <button class="btn-primary" id="btnNext" onclick="nextProblem()">Siguiente ➡</button>
+                </div>
+            </div>
+
+            <!-- RESULTS SCREEN -->
+            <div class="results-overlay hidden" id="resultsOverlay">
+                <div class="results-card">
+                    <div class="results-trophy">🏆</div>
+                    <h2>Resultado Final</h2>
+                    <div class="results-score" id="resultsScore">8/10</div>
+                    <div class="results-message" id="resultsMessage">Excelente trabajo!</div>
+                    <div class="results-xp-total" id="resultsXP">+80 XP ganados</div>
+                    <div class="results-stars" id="resultsStars"></div>
+                    <div class="results-actions">
+                        <button class="btn-primary" onclick="playAgain()">🔄 Jugar de Nuevo</button>
+                        <button class="btn-secondary" onclick="backToDashboard()">🏠 Menu Principal</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/sounds.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
